@@ -13,6 +13,12 @@
       <h1>Notes</h1>
       <button id="new-btn" class="primary">+ New note</button>
     </div>
+    <div class="swatches new-colors" id="new-colors" role="group" aria-label="Colour for new notes">
+      <span class="muted">New note colour</span>
+      <button type="button" class="swatch" data-color="yellow" title="Yellow" aria-label="Yellow" aria-pressed="true"></button>
+      <button type="button" class="swatch" data-color="blue" title="Blue" aria-label="Blue" aria-pressed="false"></button>
+      <button type="button" class="swatch" data-color="red" title="Red" aria-label="Red" aria-pressed="false"></button>
+    </div>
     <ul id="list" class="list"></ul>
     <p id="empty-list" class="empty" hidden>No notes yet. Add your first one below.</p>
     <div id="empty-action" class="empty-action" hidden>
@@ -24,6 +30,11 @@
     <div id="form" class="form" hidden>
       <div class="toolbar">
         <button id="back-btn" class="ghost back">&larr; Notes</button>
+        <div class="swatches" id="note-colors" role="group" aria-label="Note colour">
+          <button type="button" class="swatch" data-color="yellow" title="Yellow" aria-label="Yellow" aria-pressed="false"></button>
+          <button type="button" class="swatch" data-color="blue" title="Blue" aria-label="Blue" aria-pressed="false"></button>
+          <button type="button" class="swatch" data-color="red" title="Red" aria-label="Red" aria-pressed="false"></button>
+        </div>
         <span id="status" class="muted">Saved</span>
         <button id="delete-btn" class="danger">Delete</button>
       </div>
