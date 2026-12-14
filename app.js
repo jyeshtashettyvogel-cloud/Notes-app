@@ -5,6 +5,10 @@
   var notes = load();
   var activeId = null;
   var saveTimer = null;
+  var COLORS = ['yellow', 'blue', 'red'];
+  var newColor = 'yellow';
+
+  function colorOf(n) { return COLORS.indexOf(n.color) >= 0 ? n.color : 'yellow'; }
 
   var $ = function (id) { return document.getElementById(id); };
   var appEl = document.querySelector('.app');
@@ -41,7 +45,7 @@
     emptyEl.hidden = $('empty-action').hidden = sorted.length > 0;
     sorted.forEach(function (n) {
       var li = document.createElement('li');
-      li.className = 'item' + (n.id === activeId ? ' active' : '');
+      li.className = 'item c-' + colorOf(n) + (n.id === activeId ? ' active' : '');
       li.tabIndex = 0;
 
       var text = document.createElement('div');
@@ -82,10 +86,23 @@
     titleEl.value = n.title;
     bodyEl.value = n.body;
     statusEl.textContent = 'Saved';
+    paintEditor(n);
     formEl.hidden = false;
     placeholderEl.hidden = true;
     appEl.classList.add('editing');
     renderList();
+  }
+
+  function setPressed(container, color) {
+    Array.prototype.forEach.call(container.querySelectorAll('.swatch'), function (b) {
+      b.setAttribute('aria-pressed', String(b.dataset.color === color));
+    });
+  }
+
+  function paintEditor(n) {
+    var c = colorOf(n);
+    formEl.className = 'form c-' + c;
+    setPressed($('note-colors'), c);
   }
 
   function close() {
@@ -100,7 +117,7 @@
   function create() {
     flush();
     var now = Date.now();
-    var n = { id: 'n' + now + Math.random().toString(36).slice(2, 7), title: '', body: '', created: now, updated: now };
+    var n = { id: 'n' + now + Math.random().toString(36).slice(2, 7), title: '', body: '', color: newColor, created: now, updated: now };
     notes.push(n);
     persist();
     open(n.id);
@@ -143,6 +160,22 @@
   $('empty-new-btn').addEventListener('click', create);
   $('delete-btn').addEventListener('click', function () { if (activeId) remove(activeId); });
   $('back-btn').addEventListener('click', close);
+  $('new-colors').addEventListener('click', function (e) {
+    var b = e.target.closest('.swatch');
+    if (!b) return;
+    newColor = b.dataset.color;
+    setPressed($('new-colors'), newColor);
+  });
+  $('note-colors').addEventListener('click', function (e) {
+    var b = e.target.closest('.swatch');
+    var n = find(activeId);
+    if (!b || !n) return;
+    n.color = b.dataset.color;
+    n.updated = Date.now();
+    statusEl.textContent = persist() ? 'Saved' : 'Could not save (storage full or blocked)';
+    paintEditor(n);
+    renderList();
+  });
   titleEl.addEventListener('input', onInput);
   bodyEl.addEventListener('input', onInput);
   window.addEventListener('beforeunload', flush);
